@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a1628">
+<title>Voyage — Packing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1628;
+    --bg-2: #0f1d33;
+    --surface: #16263f;
+    --surface-2: #1d3050;
+    --border: #2a4063;
+    --ink: #f4ede0;
+    --ink-dim: #b8c5d9;
+    --ink-muted: #7d8aa3;
+    --accent: #d4a574;
+    --accent-dim: #8a6d4f;
+    --teal: #4a9d9c;
+    --coral: #e07856;
+    --gold: #e8c468;
+    --green: #7cc28a;
+    --red: #d96666;
+    --purple: #b48ad3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif; font-size: 16px; line-height: 1.5;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse at top right, rgba(212, 165, 116, 0.08), transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(74, 157, 156, 0.06), transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 24px 20px 100px; }
+
+  /* Header */
+  .header { margin-bottom: 32px; padding-top: 8px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .brand-mark { font-family: 'Fraunces', serif; font-style: italic; font-weight: 400; font-size: 32px; color: var(--accent); letter-spacing: -0.02em; }
+  .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.2em; }
+  .header-sub { font-family: 'Fraunces', serif; font-weight: 300; font-size: 14px; color: var(--ink-dim); font-style: italic; }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 20px; border-radius: 10px; font-family: 'Inter', sans-serif;
+    font-weight: 500; font-size: 15px; border: none; cursor: pointer;
+    transition: all 0.2s ease; width: 100%;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); font-weight: 600; }
+  .btn-primary:active { transform: scale(0.98); background: #c19362; }
+  .btn-primary:disabled { background: var(--surface-2); color: var(--ink-muted); cursor: not-allowed; }
+  .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+  .btn-secondary:active { background: var(--surface); }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid rgba(217, 102, 102, 0.3); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  .btn-small { padding: 8px 12px; font-size: 13px; }
+
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted);
+    text-transform: uppercase; letter-spacing: 0.18em; margin: 28px 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--border), transparent); }
+
+  /* Trip cards */
+  .trip-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .trip-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .trip-card:active { background: var(--surface-2); }
+  .trip-card-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .trip-card-dest { font-family: 'Fraunces', serif; font-style: italic; font-size: 13px; color: var(--ink-dim); margin-top: 2px; }
+  .trip-card-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+  .trip-card-stats { display: flex; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .stat { font-size: 12px; color: var(--ink-dim); }
+  .stat strong { color: var(--ink); font-weight: 600; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-muted); font-family: 'Fraunces', serif; font-style: italic; font-size: 15px; }
+
+  /* Wizard */
+  .wizard-step { margin-bottom: 24px; }
+  .wizard-question { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 400; line-height: 1.3; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .wizard-hint { font-size: 13px; color: var(--ink-muted); margin-bottom: 16px; font-style: italic; font-family: 'Fraunces', serif; }
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .type-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 14px; cursor: pointer; transition: all 0.2s; text-align: left; }
+  .type-card.selected { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 2px rgba(212, 165, 116, 0.15); }
+  .type-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .type-name { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500; margin-bottom: 2px; }
+  .type-desc { font-size: 11px; color: var(--ink-muted); line-height: 1.4; }
+
+  /* Inputs */
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--ink-muted); margin-bottom: 8px; }
+  .input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--ink); font-family: 'Inter', sans-serif; font-size: 16px; transition: border-color 0.2s; -webkit-appearance: none; }
+  .input:focus { outline: none; border-color: var(--accent); }
+  input[type="date"] { font-family: 'Inter', sans-serif; color: var(--ink); }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7) sepia(0.4) saturate(2) hue-rotate(355deg); cursor: pointer; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .computed-days { background: linear-gradient(135deg, rgba(212, 165, 116, 0.1), rgba(74, 157, 156, 0.05)); border: 1px solid rgba(212, 165, 116, 0.25); border-radius: 10px; padding: 12px 16px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .computed-days-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.15em; }
+  .computed-days-value { font-family: 'Fraunces', serif; font-size: 22px; color: var(--accent); font-weight: 500; }
+  .stepper-unit { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.15em; margin-left: 4px; }
+  .toggle-group { display: flex; flex-direction: column; gap: 8px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; }
+  .toggle.on { border-color: var(--accent); background: var(--surface-2); }
+  .toggle-label { font-size: 15px; }
+  .toggle-label .toggle-sub { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; font-family: 'Fraunces', serif; font-style: italic; }
+  .toggle-switch { width: 44px; height: 26px; background: var(--bg); border-radius: 13px; position: relative; transition: background 0.2s; flex-shrink: 0; }
+  .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--ink-muted); border-radius: 50%; transition: all 0.2s; }
+  .toggle.on .toggle-switch { background: var(--accent); }
+  .toggle.on .toggle-switch::after { left: 21px; background: var(--bg); }
+  .stepper { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .stepper button { background: transparent; border: none; color: var(--accent); font-size: 24px; font-weight: 300; padding: 12px 18px; cursor: pointer; font-family: 'Fraunces', serif; }
+  .stepper button:active { background: var(--surface-2); }
+  .stepper-value { flex: 1; text-align: center; font-family: 'Fraunces', serif; font-size: 28px; font-weight: 400; color: var(--ink); }
+
+  /* Insight */
+  .insight { background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(74, 157, 156, 0.05)); border: 1px solid rgba(212, 165, 116, 0.2); border-radius: 12px; padding: 14px 16px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start; }
+  .insight-icon { color: var(--accent); font-family: 'Fraunces', serif; font-style: italic; font-size: 22px; line-height: 1; flex-shrink: 0; }
+  .insight-text { font-size: 13px; color: var(--ink-dim); line-height: 1.55; }
+  .insight-text em { color: var(--accent); font-style: normal; font-weight: 500; }
+
+  /* Bags wizard */
+  .bag-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .bag-chip { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .bag-chip .bag-icon { font-size: 18px; }
+  .bag-chip .bag-info { flex: 1; min-width: 0; }
+  .bag-chip .bag-name { font-size: 14px; font-weight: 500; }
+  .bag-chip .bag-edit { background: transparent; border: 1px solid var(--border); color: var(--ink-muted); padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .bag-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; padding: 2px 6px; border-radius: 4px; vertical-align: middle; }
+  .learned-badge { background: rgba(124, 194, 138, 0.12); color: var(--green); margin-left: 6px; }
+  .specific-badge { background: rgba(180, 138, 211, 0.12); color: var(--purple); margin-left: 6px; }
+
+  /* List view */
+  .list-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+  .list-title { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 4px; }
+  .list-destination { font-family: 'Fraunces', serif; font-style: italic; font-size: 15px; color: var(--ink-dim); margin-bottom: 4px; }
+  .list-subtitle { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.18em; }
+
+  /* View toggle */
+  .view-toggle { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+  .view-toggle button { flex: 1; background: transparent; border: none; padding: 8px 12px; color: var(--ink-muted); font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+  .view-toggle button.active { background: var(--accent); color: var(--bg); font-weight: 600; }
+
+  /* Progress */
+  .progress-block { background: var(--surface); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; border: 1px solid var(--border); }
+  .progress-bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(to right, var(--accent), var(--gold)); border-radius: 3px; transition: width 0.3s ease; }
+  .progress-text { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.12em; }
+  .progress-text strong { color: var(--ink); }
+
+  /* Bag summary strip on list */
+  .bag-summary { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .bag-summary::-webkit-scrollbar { height: 0; }
+  .bag-summary-chip { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 11px; display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-dim); }
+  .bag-summary-chip strong { color: var(--ink); font-weight: 600; }
+
+  /* Category groups */
+  .category { margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .category-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; user-select: none; background: var(--surface-2); }
+  .category-header-left { display: flex; align-items: center; gap: 10px; }
+  .category-name { font-family: 'Fraunces', serif; font-weight: 500; font-size: 16px; letter-spacing: -0.005em; }
+  .category-count { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); background: var(--bg); padding: 3px 8px; border-radius: 10px; }
+  .category-toggle { color: var(--ink-muted); transition: transform 0.2s; font-size: 14px; }
+  .category.collapsed .category-toggle { transform: rotate(-90deg); }
+  .category.collapsed .category-items { display: none; }
+  .category-items { padding: 4px 0; }
+
+  /* Items */
+  .item { display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); gap: 12px; transition: all 0.2s; }
+  .item:first-child { border-top: none; }
+  .item.checked { opacity: 0.5; }
+  .item.checked .item-name { text-decoration: line-through; }
+  .checkbox { width: 22px; height: 22px; border: 1.5px solid var(--border); border-radius: 6px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: var(--bg); }
+  .checkbox.checked { background: var(--accent); border-color: var(--accent); }
+  .checkbox.checked::after { content: ''; width: 5px; height: 10px; border-right: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(45deg) translateY(-1px); }
+  .item-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--bg-2); border: 1px solid var(--border); }
+  .item-thumb-placeholder { width: 36px; height: 36px; border-radius: 6px; flex-shrink: 0; background: var(--bg-2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--ink-muted); cursor: pointer; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-name { font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+  .item-qty { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+  .item-note { font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .item-bag-selector { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 10px; cursor: pointer; min-width: 0; max-width: 90px; text-overflow: ellipsis; }
+  .item-qty-edit { width: 44px; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--ink); padding: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .item-menu-btn { background: transparent; border: none; color: var(--ink-muted); cursor: pointer; padding: 6px; font-size: 18px; line-height: 1; }
+  .item-menu-btn:active { color: var(--accent); }
+
+  .add-item-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-2); flex-wrap: wrap; }
+  .add-item-row .input { padding: 8px 12px; font-size: 14px; background: var(--bg); }
+  .add-item-row .input-name { flex: 1; min-width: 140px; }
+  .add-item-row .input-qty { width: 50px; text-align: center; }
+  .add-item-btn { background: var(--accent); color: var(--bg); border: none; border-radius: 8px; padding: 0 14px; font-size: 20px; cursor: pointer; font-weight: 600; }
+
+  .action-bar { display: flex; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--border); }
+  .back-btn { background: transparent; border: none; color: var(--ink-dim); font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; cursor: pointer; padding: 6px 0; margin-bottom: 16px; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(8px); z-index: 200; display: none; align-items: flex-end; justify-content: center; animation: fadeIn 0.2s; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--bg-2); border: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 24px 20px 32px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+  .modal-text { color: var(--ink-dim); font-size: 14px; margin-bottom: 20px; }
+
+  /* Closet */
+  .closet-search { margin-bottom: 16px; }
+  .closet-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .closet-item { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; transition: all 0.2s; }
+  .closet-item:active { background: var(--surface-2); }
+  .closet-item.in-list { border-color: var(--accent); background: var(--surface-2); }
+  .closet-item-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--bg-2); border: 1px solid var(--border); }
+  .closet-item-thumb-placeholder { width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0; background: var(--bg-2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--ink-muted); }
+  .closet-item-info { flex: 1; min-width: 0; }
+  .closet-item-name { font-size: 14px; font-weight: 500; }
+  .closet-item-meta { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+
+  /* Item detail modal */
+  .item-detail-photo { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; background: var(--bg); margin-bottom: 16px; }
+  .item-detail-photo-placeholder { width: 100%; height: 120px; border-radius: 10px; background: var(--bg); border: 2px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--ink-muted); margin-bottom: 16px; cursor: pointer; }
+  .item-detail-photo-placeholder .photo-icon { font-size: 32px; }
+  .item-detail-photo-placeholder .photo-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; }
+  .file-input-hidden { display: none; }
+
+  /* Learned items panel */
+  .learned-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .learned-item:last-child { border-bottom: none; }
+  .learned-item-info { flex: 1; min-width: 0; }
+  .learned-item-name { font-size: 14px; }
+  .learned-item-meta { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+  .learned-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .learned-tab { background: transparent; border: none; color: var(--ink-muted); font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .learned-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .footer-mark { text-align: center; margin-top: 40px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.25em; }
+  .footer-mark::before, .footer-mark::after { content: '— '; color: var(--accent-dim); }
+  .footer-mark::after { content: ' —'; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <span class="brand-mark">Voyage</span>
+      <span class="brand-tag">No.003</span>
+    </div>
+    <div class="header-sub" id="header-sub">Smart packing, every trip.</div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <button class="btn btn-primary" onclick="startNewTrip()"><span style="font-size: 18px;">+</span> New Trip</button>
+    <div class="btn-row" style="margin-top: 10px;">
+      <button class="btn btn-secondary" onclick="openCloset()">👔 Closet</button>
+      <button class="btn btn-secondary" onclick="openLearned()">✦ Learned</button>
+    </div>
+    <div class="section-title">Past Trips</div>
+    <div id="trips-list"></div>
+  </div>
+
+  <!-- WIZARD -->
+  <div class="screen" id="screen-wizard">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+
+    <div class="wizard-step" id="step-type">
+      <div class="wizard-question">What kind of trip?</div>
+      <div class="wizard-hint">This sets the foundation of your list.</div>
+      <div class="type-grid">
+        <div class="type-card" data-type="resort" onclick="selectType('resort')"><span class="type-icon">🌴</span><div class="type-name">Resort</div><div class="type-desc">Tropical, beach, leisure</div></div>
+        <div class="type-card" data-type="business" onclick="selectType('business')"><span class="type-icon">💼</span><div class="type-name">Business</div><div class="type-desc">Meetings, formal attire</div></div>
+        <div class="type-card" data-type="winter" onclick="selectType('winter')"><span class="type-icon">❄️</span><div class="type-name">Winter</div><div class="type-desc">Cold weather, snow</div></div>
+        <div class="type-card" data-type="casual" onclick="selectType('casual')"><span class="type-icon">🎒</span><div class="type-name">Casual</div><div class="type-desc">Everyday travel</div></div>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="step-where" style="display: none;">
+      <div class="wizard-question">Where and when?</div>
+      <div class="wizard-hint">Destination, then dates. Days calculate for you.</div>
+      <div class="field">
+        <label>Destination</label>
+        <input type="text" class="input" id="trip-destination" placeholder="e.g. Cozumel, Mexico" oninput="updateWherePanel()">
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Start date</label><input type="date" class="input" id="trip-start" oninput="updateWherePanel()"></div>
+        <div class="field"><label>End date</label><input type="date" class="input" id="trip-end" oninput="updateWherePanel()"></div>
+      </div>
+      <div class="computed-days" id="computed-days-block" style="display: none;">
+        <span class="computed-days-label">Trip length</span>
+        <span><span class="computed-days-value" id="computed-days-value">0</span> <span class="stepper-unit">days</span></span>
+      </div>
+      <div class="insight" id="where-insight" style="display: none;">
+        <span class="insight-icon">"</span>
+        <div class="insight-text" id="where-insight-text"></div>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="step-scuba" style="display: none;">
+      <div class="wizard-question">Scuba on this trip?</div>
+      <div class="wizard-hint">Adds your dive kit as a separate section and a scuba case to your bags.</div>
+      <div class="toggle-group">
+        <div class="toggle" id="scuba-toggle" onclick="toggleScuba()">
+          <div class="toggle-label">
+            Bringing dive gear
+            <span class="toggle-sub">Full kit: BCD, regs, computer, exposure</span>
+          </div>
+          <div class="toggle-switch"></div>
+        </div>
+      </div>
+      <div id="dive-days-block" style="display: none; margin-top: 16px;">
+        <div class="field">
+          <label>Diving days</label>
+          <div class="stepper">
+            <button onclick="adjustDiveDays(-1)">−</button>
+            <div class="stepper-value"><span id="dive-days-value">3</span> <span class="stepper-unit">days</span></div>
+            <button onclick="adjustDiveDays(1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="step-bags" style="display: none;">
+      <div class="wizard-question">Bags for this trip.</div>
+      <div class="wizard-hint">Defaults to your usual setup. Tap a bag to rename or remove.</div>
+      <div class="bag-list" id="wizard-bag-list"></div>
+      <button class="btn btn-secondary btn-small" onclick="addBagToWizard()">+ Add Bag</button>
+    </div>
+
+    <div class="wizard-step" id="step-name" style="display: none;">
+      <div class="wizard-question">Name this trip.</div>
+      <div class="wizard-hint">Optional — destination + dates work too.</div>
+      <div class="field"><input type="text" class="input" id="trip-name" placeholder="e.g. Anniversary, Q1 Sales Trip"></div>
+      <div class="insight" id="final-insight">
+        <span class="insight-icon">"</span>
+        <div class="insight-text" id="final-insight-text"></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-secondary" id="wizard-back" onclick="wizardBack()" style="display: none;">Back</button>
+      <button class="btn btn-primary" id="wizard-next" onclick="wizardNext()" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div class="screen" id="screen-list">
+    <button class="back-btn" onclick="goHome()">← Trips</button>
+    <div class="list-header">
+      <div style="flex: 1; min-width: 0;">
+        <div class="list-title" id="list-title">Trip</div>
+        <div class="list-destination" id="list-destination"></div>
+        <div class="list-subtitle" id="list-subtitle">5 days · resort</div>
+      </div>
+    </div>
+
+    <div class="view-toggle">
+      <button id="view-cat-btn" class="active" onclick="setView('category')">By Category</button>
+      <button id="view-bag-btn" onclick="setView('bag')">By Bag</button>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-text">
+        <span>Progress</span>
+        <span><strong id="progress-done">0</strong> of <span id="progress-total">0</span> packed</span>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div></div>
+    </div>
+
+    <div class="bag-summary" id="bag-summary"></div>
+    <div id="categories-container"></div>
+
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="openCloset(true)">+ From Closet</button>
+      <button class="btn btn-secondary" onclick="duplicateTrip()">Duplicate</button>
+    </div>
+    <div class="btn-row" style="margin-top: 10px;">
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete Trip</button>
+    </div>
+
+    <div class="footer-mark">Bon Voyage</div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-title">Delete this trip?</div>
+    <div class="modal-text">This will permanently remove the packing list.</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Cancel</button>
+      <button class="btn btn-danger" onclick="deleteTrip()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEARNED MODAL -->
+<div class="modal-overlay" id="modal-learned">
+  <div class="modal">
+    <div class="modal-title">Learned Items</div>
+    <div class="modal-text">Items you've <em style="color: var(--green); font-style: normal;">added</em> show up automatically on new trips of that type. Items you've <em style="color: var(--red); font-style: normal;">deleted</em> stay off future lists.</div>
+    <div class="learned-tabs" id="learned-tabs"></div>
+    <div id="learned-content"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modal-learned')" style="margin-top: 16px;">Close</button>
+  </div>
+</div>
+
+<!-- CLOSET MODAL -->
+<div class="modal-overlay" id="modal-closet">
+  <div class="modal">
+    <div class="modal-title" id="closet-title">Closet</div>
+    <div class="modal-text" id="closet-subtitle">Specific items with photos. Tap to add to current list, or create new.</div>
+    <div class="closet-search">
+      <input type="text" class="input" id="closet-search" placeholder="Search closet…" oninput="renderClosetGrid()">
+    </div>
+    <button class="btn btn-primary" onclick="openNewClosetItem()" style="margin-bottom: 16px;">+ New Closet Item</button>
+    <div class="closet-grid" id="closet-grid"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modal-closet')" style="margin-top: 16px;">Close</button>
+  </div>
+</div>
+
+<!-- CLOSET ITEM EDIT MODAL -->
+<div class="modal-overlay" id="modal-closet-edit">
+  <div class="modal">
+    <div class="modal-title" id="closet-edit-title">New Item</div>
+    <img id="closet-edit-photo" class="item-detail-photo" style="display: none;" />
+    <div id="closet-edit-photo-placeholder" class="item-detail-photo-placeholder" onclick="document.getElementById('closet-photo-input').click()">
+      <div class="photo-icon">📷</div>
+      <div class="photo-label">Tap to add photo</div>
+    </div>
+    <input type="file" id="closet-photo-input" class="file-input-hidden" accept="image/*" capture="environment" onchange="handleClosetPhoto(event)">
+    <div class="field">
+      <label>Name</label>
+      <input type="text" class="input" id="closet-edit-name" placeholder="e.g. Brown Oxfords">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select class="input" id="closet-edit-category"></select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Quantity</label>
+        <input type="number" class="input" id="closet-edit-qty" value="1" min="1">
+      </div>
+      <div class="field">
+        <label>Default Bag</label>
+        <select class="input" id="closet-edit-bag"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Note (optional)</label>
+      <input type="text" class="input" id="closet-edit-note" placeholder="e.g. Goes with linen pants">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modal-closet-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClosetItem()">Save</button>
+    </div>
+    <button class="btn btn-danger" id="closet-edit-delete" onclick="deleteClosetItem()" style="margin-top: 10px; display: none;">Delete from Closet</button>
+  </div>
+</div>
+
+<!-- BAG EDIT MODAL -->
+<div class="modal-overlay" id="modal-bag-edit">
+  <div class="modal">
+    <div class="modal-title">Edit Bag</div>
+    <div class="field"><label>Bag Name</label><input type="text" class="input" id="bag-edit-name"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modal-bag-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBagEdit()">Save</button>
+    </div>
+    <button class="btn btn-danger" id="bag-edit-delete" onclick="deleteBag()" style="margin-top: 10px;">Remove Bag</button>
+  </div>
+</div>
+
+<!-- ITEM DETAIL / EDIT MODAL -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <div class="modal-title">Edit Item</div>
+    <img id="item-edit-photo" class="item-detail-photo" style="display: none;" />
+    <div id="item-edit-photo-placeholder" class="item-detail-photo-placeholder" onclick="document.getElementById('item-photo-input').click()">
+      <div class="photo-icon">📷</div>
+      <div class="photo-label">Tap to add photo</div>
+    </div>
+    <input type="file" id="item-photo-input" class="file-input-hidden" accept="image/*" capture="environment" onchange="handleItemPhoto(event)">
+    <div class="field"><label>Name</label><input type="text" class="input" id="item-edit-name"></div>
+    <div class="field-row">
+      <div class="field"><label>Quantity</label><input type="number" class="input" id="item-edit-qty" min="1"></div>
+      <div class="field"><label>Bag</label><select class="input" id="item-edit-bag"></select></div>
+    </div>
+    <div class="field"><label>Note</label><input type="text" class="input" id="item-edit-note"></div>
+    <div id="item-edit-promote" style="margin-bottom: 16px; display: none;">
+      <button class="btn btn-secondary btn-small" onclick="promoteToCloset()">★ Save to Closet</button>
+      <div style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; font-style: italic; font-family: 'Fraunces', serif;">Promote this to a specific item with a photo</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modal-item')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItemEdit()">Save</button>
+    </div>
+    <button class="btn btn-danger" onclick="deleteCurrentItem()" style="margin-top: 10px;">Remove from List</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   STORAGE
+   ========================================================================= */
+const STORAGE_KEY = 'voyage_trips_v3';
+const LEARNED_KEY = 'voyage_learned_v3';
+const CLOSET_KEY = 'voyage_closet_v3';
+const SETTINGS_KEY = 'voyage_settings_v3';
+
+const DEFAULT_BAGS = [
+  { id: 'suitcase-1', name: 'Suitcase 1', icon: '🧳', color: '#d4a574' },
+  { id: 'suitcase-2', name: 'Suitcase 2', icon: '🧳', color: '#e8c468' },
+  { id: 'backpack-1', name: 'Backpack 1', icon: '🎒', color: '#4a9d9c' },
+  { id: 'backpack-2', name: 'Backpack 2', icon: '🎒', color: '#7cc28a' },
+];
+const SCUBA_BAG = { id: 'scuba-case', name: 'Scuba Case', icon: '🤿', color: '#b48ad3' };
+const UNASSIGNED = { id: 'unassigned', name: 'Unassigned', icon: '○', color: '#7d8aa3' };
+
+function loadTrips() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
+  catch { return []; }
+}
+function saveTrips(trips) { localStorage.setItem(STORAGE_KEY, JSON.stringify(trips)); }
+
+function defaultLearned() {
+  return { resort: { added: [], removed: [], bagDefaults: {} },
+           business: { added: [], removed: [], bagDefaults: {} },
+           winter: { added: [], removed: [], bagDefaults: {} },
+           casual: { added: [], removed: [], bagDefaults: {} } };
+}
+function loadLearned() {
+  try { const raw = localStorage.getItem(LEARNED_KEY); const d = raw ? JSON.parse(raw) : defaultLearned();
+    ['resort','business','winter','casual'].forEach(k => {
+      if (!d[k]) d[k] = { added: [], removed: [], bagDefaults: {} };
+      if (!d[k].bagDefaults) d[k].bagDefaults = {};
+    });
+    return d;
+  } catch { return defaultLearned(); }
+}
+function saveLearned(data) { localStorage.setItem(LEARNED_KEY, JSON.stringify(data)); }
+
+function loadCloset() {
+  try { const raw = localStorage.getItem(CLOSET_KEY); return raw ? JSON.parse(raw) : []; }
+  catch { return []; }
+}
+function saveCloset(closet) { localStorage.setItem(CLOSET_KEY, JSON.stringify(closet)); }
+
+function normalizeKey(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function uid(prefix) { return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+
+/* =========================================================================
+   PACKING LIST GENERATION
+   ========================================================================= */
+function generateList(tripType, days, scuba, diveDays) {
+  const cats = [];
+  if (tripType === 'resort') {
+    const dinnerNights = Math.round(days * 0.8);
+    const rotationDays = Math.min(days, 5);
+    cats.push({ name: 'Daywear & Beach', icon: '🏖', items: [
+      { name: 'Swim trunks', qty: Math.min(3, Math.ceil(days / 2)), note: 'Rotate while one dries' },
+      { name: 'Beach/pool t-shirts', qty: Math.min(rotationDays, 4) },
+      { name: 'Casual shorts', qty: Math.min(4, Math.ceil(days / 2)) },
+      { name: 'Rash guard / UV shirt', qty: 1, note: 'For long sun days' },
+      { name: 'Flip flops', qty: 1 },
+      { name: 'Pool/beach sandals', qty: 1 },
+      { name: 'Sun hat / cap', qty: 1 },
+      { name: 'Sunglasses', qty: 1, note: 'Plus backup' },
+    ]});
+    cats.push({ name: 'Dinner — Resort Fancy', icon: '🍷', items: [
+      { name: 'Sport coat / blazer', qty: 1, note: 'Unstructured travels best' },
+      { name: 'Dress shirts (collared)', qty: Math.ceil(dinnerNights / 2), note: 'Mix linen + cotton' },
+      { name: 'Linen shirts', qty: Math.min(3, Math.ceil(dinnerNights / 3)) },
+      { name: 'Dress pants', qty: 2 },
+      { name: 'Linen pants', qty: 2 },
+      { name: 'Dress belt', qty: 1 },
+      { name: 'Loafers / dress shoes', qty: 1, note: 'Slip-on saves time' },
+      { name: 'Dress socks', qty: Math.ceil(dinnerNights / 2) },
+    ]});
+    cats.push({ name: 'Afternoon / Casual Nice', icon: '☀️', items: [
+      { name: 'Polo shirts', qty: Math.min(rotationDays - 1, 4) },
+      { name: 'Chinos / nice shorts', qty: 2 },
+    ]});
+    cats.push({ name: 'Underthings', icon: '🧦', items: [
+      { name: 'Underwear', qty: Math.min(rotationDays + 2, days + 1), note: '+2 buffer' },
+      { name: 'Athletic / no-show socks', qty: Math.min(rotationDays, 5) },
+      { name: 'Undershirts', qty: Math.ceil(dinnerNights / 2), note: 'Under linen, dressy' },
+    ]});
+  }
+  if (tripType === 'business') {
+    const meetingDays = Math.max(days - 1, 1);
+    cats.push({ name: 'Business Attire', icon: '💼', items: [
+      { name: 'Suits', qty: Math.min(2, Math.ceil(meetingDays / 3)) },
+      { name: 'Dress shirts', qty: meetingDays + 1 },
+      { name: 'Ties', qty: Math.min(3, meetingDays) },
+      { name: 'Dress shoes', qty: 1, note: 'Polished' },
+      { name: 'Dress socks', qty: meetingDays + 1 },
+      { name: 'Dress belt', qty: 1 },
+      { name: 'Pocket square', qty: 2 },
+    ]});
+    cats.push({ name: 'Casual / Travel Day', icon: '✈️', items: [
+      { name: 'Casual pants/chinos', qty: 1 },
+      { name: 'Polo / casual shirt', qty: 2 },
+      { name: 'Casual shoes', qty: 1 },
+      { name: 'Underwear', qty: days + 1 },
+      { name: 'Casual socks', qty: 2 },
+      { name: 'Sleepwear', qty: 1 },
+    ]});
+  }
+  if (tripType === 'winter') {
+    cats.push({ name: 'Cold Weather Outerwear', icon: '🧥', items: [
+      { name: 'Heavy winter coat', qty: 1, note: 'Wear on plane' },
+      { name: 'Insulated mid-layer / fleece', qty: 2 },
+      { name: 'Beanie / warm hat', qty: 1 },
+      { name: 'Gloves', qty: 1, note: 'Plus liner pair if skiing' },
+      { name: 'Wool scarf / neck gaiter', qty: 1 },
+      { name: 'Waterproof boots', qty: 1 },
+    ]});
+    cats.push({ name: 'Base Layers & Clothing', icon: '🥶', items: [
+      { name: 'Thermal base layer tops', qty: Math.min(days, 4) },
+      { name: 'Thermal base layer bottoms', qty: Math.min(days, 3) },
+      { name: 'Wool socks', qty: Math.min(days + 1, 6) },
+      { name: 'Sweaters', qty: Math.min(days, 3) },
+      { name: 'Warm pants / wool trousers', qty: 2 },
+      { name: 'Jeans', qty: 1 },
+      { name: 'Underwear', qty: days + 1 },
+      { name: 'T-shirts / long sleeves', qty: Math.min(days, 4) },
+      { name: 'Sleepwear (warm)', qty: 1 },
+    ]});
+  }
+  if (tripType === 'casual') {
+    cats.push({ name: 'Clothing', icon: '👕', items: [
+      { name: 'T-shirts', qty: Math.min(days, 5) },
+      { name: 'Long sleeve / sweater', qty: Math.min(2, Math.ceil(days / 3)) },
+      { name: 'Pants / jeans', qty: 2 },
+      { name: 'Shorts', qty: Math.min(2, Math.ceil(days / 3)) },
+      { name: 'Underwear', qty: days + 1 },
+      { name: 'Socks', qty: days + 1 },
+      { name: 'Casual shoes', qty: 1 },
+      { name: 'Sleepwear', qty: 1 },
+      { name: 'Light jacket', qty: 1 },
+    ]});
+  }
+  cats.push({ name: 'Toiletries', icon: '🧴', items: [
+    { name: 'Toothbrush + toothpaste', qty: 1 },
+    { name: 'Deodorant', qty: 1 },
+    { name: 'Razor + extra blades', qty: 1 },
+    { name: 'Shaving cream / gel', qty: 1 },
+    { name: 'Shampoo / conditioner', qty: 1, note: 'Travel size' },
+    { name: 'Body wash / soap', qty: 1 },
+    { name: 'Face wash', qty: 1 },
+    { name: 'Moisturizer / aftershave', qty: 1 },
+    { name: 'Cologne', qty: 1, note: tripType === 'resort' ? 'For dinners' : null },
+    { name: 'Hair product', qty: 1 },
+    { name: 'Nail clippers', qty: 1 },
+    { name: 'Q-tips / cotton swabs', qty: 1 },
+    { name: 'Floss', qty: 1 },
+    ...(tripType === 'resort' ? [
+      { name: 'Reef-safe sunscreen', qty: 1, note: 'Required at most reefs' },
+      { name: 'After-sun / aloe', qty: 1 },
+      { name: 'Lip balm w/ SPF', qty: 1 },
+      { name: 'Insect repellent', qty: 1 },
+    ] : []),
+  ]});
+  cats.push({ name: 'Medications & Health', icon: '💊', items: [
+    { name: 'Prescription meds', qty: 1, note: 'Original bottles' },
+    { name: 'Pain reliever (ibuprofen/Tylenol)', qty: 1 },
+    { name: 'Antacid', qty: 1 },
+    { name: 'Bandaids', qty: 1 },
+    { name: 'Anti-diarrheal', qty: 1, note: 'Just in case' },
+    ...(tripType === 'resort' ? [
+      { name: 'Motion sickness pills', qty: 1, note: 'Boats, snorkel trips' },
+      { name: 'Sea-Bands', qty: 1 },
+    ] : []),
+    ...(scuba ? [
+      { name: 'Sudafed / decongestant', qty: 1, note: 'Equalizing' },
+      { name: "Swimmer's ear drops", qty: 1 },
+    ] : []),
+  ]});
+  if (scuba) {
+    cats.push({ name: 'Scuba — Personal Kit', icon: '🤿', items: [
+      { name: 'Mask + defog', qty: 1, note: 'Backup mask recommended' },
+      { name: 'Snorkel', qty: 1 },
+      { name: 'Fins', qty: 1 },
+      { name: 'Booties', qty: 1 },
+      { name: 'Dive computer + charger', qty: 1 },
+      { name: 'Dive watch / backup bottom timer', qty: 1 },
+      { name: 'Dive log book', qty: 1 },
+      { name: 'C-card + Nitrox cert', qty: 1, note: 'Required at check-in' },
+    ]});
+    cats.push({ name: 'Scuba — Hard Gear', icon: '🛟', items: [
+      { name: 'BCD', qty: 1 },
+      { name: 'Regulator set', qty: 1, note: 'Serviced within 1 yr' },
+      { name: 'Octopus / alt air', qty: 1 },
+      { name: 'SPG / console', qty: 1 },
+      { name: 'Wetsuit', qty: 1, note: '3mm typical Caribbean' },
+      { name: 'Rash guard (under wetsuit)', qty: 1 },
+      { name: 'SMB / safety sausage', qty: 1 },
+      { name: 'Reef hook / pointer', qty: 1 },
+      { name: 'Dive light', qty: 1, note: 'For night dives' },
+      { name: 'Save-a-dive kit', qty: 1, note: 'O-rings, mouthpiece, zip ties' },
+    ]});
+    cats.push({ name: 'Scuba — Apparel & Care', icon: '🌊', items: [
+      { name: 'Extra rash guards', qty: Math.min(diveDays, 3) },
+      { name: 'Mesh dive bag', qty: 1 },
+      { name: 'Microfiber towel (dive)', qty: 1 },
+      { name: 'Wetsuit shampoo', qty: 1 },
+      { name: 'GoPro + mounts + spare battery', qty: 1, note: 'If shooting' },
+    ]});
+  }
+  cats.push({ name: 'Tech Bag — Full', icon: '💻', items: [
+    { name: 'Laptop + charger', qty: 1 },
+    { name: 'Phone charger (wall)', qty: 1 },
+    { name: 'Phone charger cable (extra)', qty: 2 },
+    { name: 'Power bank', qty: 1, note: 'Carry-on only' },
+    { name: 'Universal adapter', qty: 1 },
+    { name: 'Headphones + case', qty: 1 },
+    { name: 'Earbuds (backup)', qty: 1 },
+    { name: 'Multi-port USB charger', qty: 1 },
+    { name: 'Kindle / tablet + charger', qty: 1 },
+    { name: 'HDMI / display adapter', qty: 1 },
+    ...(tripType === 'business' ? [
+      { name: 'Presentation clicker', qty: 1 },
+      { name: 'Notebook + good pen', qty: 1 },
+    ] : []),
+  ]});
+  cats.push({ name: 'Tech — 1-Day Kit (Personal Item)', icon: '🎒', items: [
+    { name: 'Phone', qty: 1 },
+    { name: 'Phone cable + small wall plug', qty: 1 },
+    { name: 'Compact power bank', qty: 1 },
+    { name: 'Earbuds', qty: 1 },
+    { name: 'Sunglasses', qty: 1 },
+    { name: 'Snacks / protein bar', qty: 2 },
+    { name: 'Water bottle (empty through security)', qty: 1 },
+    { name: 'Pen', qty: 1 },
+    ...(scuba ? [{ name: 'C-card backup (in 1-day kit)', qty: 1 }] : []),
+  ]});
+  cats.push({ name: 'Documents & Wallet', icon: '📔', items: [
+    { name: 'Passport', qty: 1, note: '6+ months validity' },
+    { name: "Driver's license", qty: 1 },
+    { name: 'Credit cards (primary + backup)', qty: 2 },
+    { name: 'Cash + small bills for tips', qty: 1 },
+    { name: 'Travel insurance card', qty: 1 },
+    { name: 'Health insurance card', qty: 1 },
+    { name: 'Boarding passes / itinerary', qty: 1 },
+    { name: 'Hotel / resort confirmations', qty: 1 },
+    ...(scuba ? [{ name: 'DAN insurance card', qty: 1, note: 'Dive Alert Network' }] : []),
+  ]});
+  const extras = [
+    { name: 'Reusable shopping/laundry bag', qty: 1 },
+    { name: 'Packing cubes', qty: 1 },
+    { name: 'Shoe bags', qty: 2 },
+    { name: 'Ziploc bags (assorted)', qty: 1 },
+    { name: 'Travel pillow', qty: 1 },
+    { name: 'Eye mask + earplugs', qty: 1 },
+  ];
+  if (tripType === 'resort') {
+    extras.push({ name: 'Book / Kindle for poolside', qty: 1 });
+    extras.push({ name: 'Dry bag', qty: 1, note: 'Boat days' });
+  }
+  cats.push({ name: 'Extras & Travel Comfort', icon: '✨', items: extras });
+
+  // Apply learned items
+  const learned = loadLearned()[tripType];
+  const removedSet = new Set(learned.removed.map(normalizeKey));
+  const bagDefaults = learned.bagDefaults || {};
+
+  cats.forEach(cat => {
+    cat.items = cat.items.filter(it => !removedSet.has(normalizeKey(it.name)));
+    cat.items.forEach(it => {
+      it.bagId = bagDefaults[normalizeKey(it.name)] || UNASSIGNED.id;
+    });
+  });
+
+  // Inject learned additions
+  learned.added.forEach(addedItem => {
+    let cat = cats.find(c => c.name === addedItem.category);
+    if (!cat) {
+      cat = { name: addedItem.category || 'My Items', icon: '⭐', items: [] };
+      cats.push(cat);
+    }
+    if (!cat.items.some(it => normalizeKey(it.name) === normalizeKey(addedItem.name))) {
+      cat.items.push({
+        name: addedItem.name,
+        qty: addedItem.qty || 1,
+        note: addedItem.note || null,
+        learned: true,
+        bagId: bagDefaults[normalizeKey(addedItem.name)] || addedItem.bagId || UNASSIGNED.id,
+        closetItemId: addedItem.closetItemId || null,
+        photo: addedItem.photo || null
+      });
+    }
+  });
+
+  cats.forEach((cat, ci) => {
+    cat.id = 'cat-' + ci;
+    cat.items.forEach((it, ii) => {
+      it.id = 'item-' + ci + '-' + ii + '-' + Date.now();
+      it.checked = false;
+      if (!it.bagId) it.bagId = UNASSIGNED.id;
+    });
+  });
+
+  return cats;
+}
+
+/* =========================================================================
+   INSIGHTS
+   ========================================================================= */
+function getDaysInsight(days, type, destination) {
+  let line = '';
+  if (type === 'resort') {
+    if (days <= 4) line = "Short resort trips reward overpacking by one outfit. You'll wear what's comfortable, not what's planned.";
+    else if (days <= 7) line = "At a week, your laundry-every-other-day rhythm covers you with ~5 rotations. We'll pack that.";
+    else if (days <= 10) line = "Past a week, the last 3 days have no laundry. We'll buffer clean shirts and underwear for that stretch.";
+    else line = "Longer than 10 days — bias toward linen and quick-dry. Sport coat earns its space on dinners 1, 4, 7…";
+  } else if (type === 'business') {
+    if (days <= 3) line = "Short business trips: one suit, two shirts. Wear the suit on the plane.";
+    else line = "Multi-day business: alternate shirts, rest the suit, add a travel-day-home casual.";
+  } else if (type === 'winter') {
+    if (days <= 4) line = "Winter: bulk matters more than count. Re-wear pants and sweaters, layer underneath.";
+    else line = "Longer winter trip — pack 2 base-layer sets you can wash, let the outer layers ride.";
+  } else line = "Pack for the days you'll actually have, not the ones you imagine.";
+  if (destination) line = `<em>${escapeHtml(destination)}:</em> ` + line;
+  return line;
+}
+function getFinalInsight(trip) {
+  const lines = [];
+  if (trip.type === 'resort') lines.push("Pro tip: Resort fancy is forgiving — <em>linen + loafers</em> reads as effort. Pack the sport coat, expect to wear it twice.");
+  if (trip.scuba) lines.push("Dive kit ride: <em>regs and computer carry-on</em>, BCD and exposure suit checked.");
+  const learned = loadLearned()[trip.type];
+  if (learned && (learned.added.length > 0 || learned.removed.length > 0)) {
+    const parts = [];
+    if (learned.added.length > 0) parts.push(`included <em>${learned.added.length}</em> of your custom items`);
+    if (learned.removed.length > 0) parts.push(`skipped <em>${learned.removed.length}</em> you don't pack`);
+    lines.push(`Voyage ${parts.join(' and ')} from past ${trip.type} trips.`);
+  }
+  const bagMemoryCount = Object.keys(learned?.bagDefaults || {}).length;
+  if (bagMemoryCount > 0) lines.push(`Remembered bag assignments for <em>${bagMemoryCount}</em> items.`);
+  if (lines.length === 0) lines.push("Your list is generated. Edit, add, assign bags, check off as you go.");
+  return lines.join(' ');
+}
+
+/* =========================================================================
+   WIZARD
+   ========================================================================= */
+let wizardStep = 0;
+let wizardData = {
+  type: null, days: 5, destination: '', startDate: '', endDate: '',
+  scuba: false, diveDays: 3, name: '', bags: []
+};
+let editingBagInWizard = null;
+
+function startNewTrip() {
+  wizardStep = 0;
+  wizardData = { type: null, days: 5, destination: '', startDate: '', endDate: '',
+                 scuba: false, diveDays: 3, name: '', bags: JSON.parse(JSON.stringify(DEFAULT_BAGS)) };
+  document.getElementById('trip-destination').value = '';
+  document.getElementById('trip-start').value = '';
+  document.getElementById('trip-end').value = '';
+  document.getElementById('trip-name').value = '';
+  document.getElementById('dive-days-value').textContent = '3';
+  document.getElementById('computed-days-block').style.display = 'none';
+  document.getElementById('where-insight').style.display = 'none';
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('scuba-toggle').classList.remove('on');
+  document.getElementById('dive-days-block').style.display = 'none';
+  showWizardStep(0);
+  showScreen('screen-wizard');
+}
+
+function selectType(type) {
+  wizardData.type = type;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.toggle('selected', c.dataset.type === type));
+  document.getElementById('wizard-next').disabled = false;
+}
+
+function updateWherePanel() {
+  const dest = document.getElementById('trip-destination').value.trim();
+  const start = document.getElementById('trip-start').value;
+  const end = document.getElementById('trip-end').value;
+  wizardData.destination = dest; wizardData.startDate = start; wizardData.endDate = end;
+  if (start && end) {
+    const sd = new Date(start + 'T00:00:00'), ed = new Date(end + 'T00:00:00');
+    if (ed >= sd) {
+      const days = Math.round((ed - sd) / 86400000) + 1;
+      wizardData.days = days;
+      document.getElementById('computed-days-value').textContent = days;
+      document.getElementById('computed-days-block').style.display = 'flex';
+      document.getElementById('where-insight-text').innerHTML = getDaysInsight(days, wizardData.type, dest);
+      document.getElementById('where-insight').style.display = 'flex';
+    } else {
+      document.getElementById('computed-days-block').style.display = 'none';
+      document.getElementById('where-insight').style.display = 'none';
+    }
+  }
+  document.getElementById('wizard-next').disabled = !(dest && start && end && new Date(end) >= new Date(start));
+}
+
+function toggleScuba() {
+  wizardData.scuba = !wizardData.scuba;
+  document.getElementById('scuba-toggle').classList.toggle('on', wizardData.scuba);
+  document.getElementById('dive-days-block').style.display = wizardData.scuba ? 'block' : 'none';
+  // sync scuba bag
+  const hasScubaBag = wizardData.bags.some(b => b.id === 'scuba-case');
+  if (wizardData.scuba && !hasScubaBag) wizardData.bags.push({ ...SCUBA_BAG });
+  if (!wizardData.scuba && hasScubaBag) wizardData.bags = wizardData.bags.filter(b => b.id !== 'scuba-case');
+}
+function adjustDiveDays(delta) {
+  wizardData.diveDays = Math.max(1, Math.min(wizardData.days, wizardData.diveDays + delta));
+  document.getElementById('dive-days-value').textContent = wizardData.diveDays;
+}
+
+function renderWizardBagList() {
+  const container = document.getElementById('wizard-bag-list');
+  container.innerHTML = wizardData.bags.map((b, i) => `
+    <div class="bag-chip">
+      <span class="bag-color-dot" style="background:${b.color}"></span>
+      <span class="bag-icon">${b.icon}</span>
+      <div class="bag-info"><div class="bag-name">${escapeHtml(b.name)}</div></div>
+      <button class="bag-edit" onclick="editWizardBag(${i})">Edit</button>
+    </div>
+  `).join('');
+}
+
+function addBagToWizard() {
+  const name = prompt('Name this bag', 'Suitcase ' + (wizardData.bags.length + 1));
+  if (!name) return;
+  wizardData.bags.push({ id: uid('bag'), name: name.trim(), icon: '🧳', color: '#d4a574' });
+  renderWizardBagList();
+}
+
+function editWizardBag(i) {
+  const bag = wizardData.bags[i];
+  editingBagInWizard = i;
+  document.getElementById('bag-edit-name').value = bag.name;
+  document.getElementById('modal-bag-edit').classList.add('active');
+}
+
+function saveBagEdit() {
+  const name = document.getElementById('bag-edit-name').value.trim();
+  if (!name) return;
+  if (editingBagInWizard !== null) {
+    wizardData.bags[editingBagInWizard].name = name;
+    renderWizardBagList();
+  } else if (currentTrip) {
+    // Editing bag in active trip
+    currentTrip.bags[editingBagInTrip].name = name;
+    persistCurrentTrip();
+    renderList();
+  }
+  closeModal('modal-bag-edit');
+  editingBagInWizard = null;
+  editingBagInTrip = null;
+}
+
+function deleteBag() {
+  if (editingBagInWizard !== null) {
+    if (wizardData.bags.length <= 1) { alert('Need at least one bag'); return; }
+    wizardData.bags.splice(editingBagInWizard, 1);
+    renderWizardBagList();
+  } else if (currentTrip && editingBagInTrip !== null) {
+    if (currentTrip.bags.length <= 1) { alert('Need at least one bag'); return; }
+    const removedBagId = currentTrip.bags[editingBagInTrip].id;
+    currentTrip.bags.splice(editingBagInTrip, 1);
+    // Reassign items in removed bag to unassigned
+    currentTrip.categories.forEach(cat => {
+      cat.items.forEach(it => { if (it.bagId === removedBagId) it.bagId = UNASSIGNED.id; });
+    });
+    persistCurrentTrip();
+    renderList();
+  }
+  closeModal('modal-bag-edit');
+  editingBagInWizard = null;
+  editingBagInTrip = null;
+}
+
+function showWizardStep(step) {
+  wizardStep = step;
+  const steps = ['step-type', 'step-where', 'step-scuba', 'step-bags', 'step-name'];
+  steps.forEach((id, i) => document.getElementById(id).style.display = i === step ? 'block' : 'none');
+  document.getElementById('wizard-back').style.display = step > 0 ? 'block' : 'none';
+  const nextBtn = document.getElementById('wizard-next');
+  nextBtn.textContent = step === steps.length - 1 ? 'Generate List ✦' : 'Continue →';
+  if (step === 0) nextBtn.disabled = !wizardData.type;
+  if (step === 1) updateWherePanel();
+  if (step === 2) nextBtn.disabled = false;
+  if (step === 3) { nextBtn.disabled = false; renderWizardBagList(); }
+  if (step === 4) {
+    nextBtn.disabled = false;
+    document.getElementById('final-insight-text').innerHTML = getFinalInsight(wizardData);
+  }
+}
+
+function wizardNext() {
+  if (wizardStep < 4) showWizardStep(wizardStep + 1);
+  else finishWizard();
+}
+function wizardBack() { if (wizardStep > 0) showWizardStep(wizardStep - 1); }
+
+function finishWizard() {
+  const customName = document.getElementById('trip-name').value.trim();
+  const name = customName || wizardData.destination ||
+    (wizardData.type.charAt(0).toUpperCase() + wizardData.type.slice(1) + ' Trip');
+  const trip = {
+    id: uid('t'), name,
+    destination: wizardData.destination, startDate: wizardData.startDate, endDate: wizardData.endDate,
+    type: wizardData.type, days: wizardData.days,
+    scuba: wizardData.scuba, diveDays: wizardData.diveDays,
+    bags: wizardData.bags,
+    createdAt: new Date().toISOString(),
+    categories: generateList(wizardData.type, wizardData.days, wizardData.scuba, wizardData.diveDays)
+  };
+  const trips = loadTrips();
+  trips.unshift(trip);
+  saveTrips(trips);
+  openTrip(trip.id);
+}
+
+/* =========================================================================
+   NAV
+   ========================================================================= */
+let currentTrip = null;
+let currentTripId = null;
+let currentView = 'category';
+let editingBagInTrip = null;
+let editingItem = { ci: null, ii: null };
+let editingClosetItem = null;
+let closetPhotoData = null;
+let itemPhotoData = null;
+let closetAddMode = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goHome() { renderHome(); showScreen('screen-home'); }
+
+function renderHome() {
+  const trips = loadTrips();
+  const container = document.getElementById('trips-list');
+  if (trips.length === 0) {
+    container.innerHTML = '<div class="empty-state">No trips yet. Tap "New Trip" to begin.</div>';
+    document.getElementById('header-sub').textContent = 'Smart packing, every trip.';
+    return;
+  }
+  document.getElementById('header-sub').textContent = trips.length + ' ' + (trips.length === 1 ? 'trip' : 'trips') + ' saved';
+  container.innerHTML = trips.map(t => {
+    const total = countTotal(t.categories);
+    const done = countDone(t.categories);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const typeIcon = { resort: '🌴', business: '💼', winter: '❄️', casual: '🎒' }[t.type] || '✈️';
+    const dateRange = formatDateRange(t.startDate, t.endDate, t.createdAt);
+    const destLine = t.destination ? `<div class="trip-card-dest">${escapeHtml(t.destination)}</div>` : '';
+    return `
+      <div class="trip-card" onclick="openTrip('${t.id}')">
+        <div class="trip-card-title">${typeIcon} ${escapeHtml(t.name)}</div>
+        ${destLine}
+        <div class="trip-card-meta">${t.days} days · ${t.type}${t.scuba ? ' · scuba' : ''} · ${dateRange}</div>
+        <div class="trip-card-stats">
+          <div class="stat"><strong>${done}/${total}</strong> packed</div>
+          <div class="stat"><strong>${pct}%</strong> complete</div>
+          <div class="stat"><strong>${(t.bags || []).length}</strong> bags</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function formatDateRange(start, end, fallbackCreatedAt) {
+  if (start && end) {
+    const sd = new Date(start + 'T00:00:00'), ed = new Date(end + 'T00:00:00');
+    const opts = { month: 'short', day: 'numeric' };
+    return `${sd.toLocaleDateString('en-US', opts)} – ${ed.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
+  }
+  if (fallbackCreatedAt) return new Date(fallbackCreatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return '';
+}
+function countTotal(cats) { return cats.reduce((s, c) => s + c.items.length, 0); }
+function countDone(cats) { return cats.reduce((s, c) => s + c.items.filter(i => i.checked).length, 0); }
+
+function openTrip(id) {
+  const trips = loadTrips();
+  const trip = trips.find(t => t.id === id);
+  if (!trip) return;
+  if (!trip.bags) trip.bags = JSON.parse(JSON.stringify(DEFAULT_BAGS));
+  currentTrip = trip;
+  currentTripId = id;
+  currentView = 'category';
+  renderList();
+  showScreen('screen-list');
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-cat-btn').classList.toggle('active', v === 'category');
+  document.getElementById('view-bag-btn').classList.toggle('active', v === 'bag');
+  renderList();
+}
+
+function renderList() {
+  document.getElementById('list-title').textContent = currentTrip.name;
+  const destEl = document.getElementById('list-destination');
+  const dateRange = formatDateRange(currentTrip.startDate, currentTrip.endDate);
+  if (currentTrip.destination || dateRange) {
+    destEl.textContent = [currentTrip.destination, dateRange].filter(Boolean).join(' · ');
+    destEl.style.display = 'block';
+  } else destEl.style.display = 'none';
+
+  const typeIcon = { resort: '🌴', business: '💼', winter: '❄️', casual: '🎒' }[currentTrip.type] || '';
+  document.getElementById('list-subtitle').textContent =
+    `${typeIcon} ${currentTrip.days} days · ${currentTrip.type}${currentTrip.scuba ? ' · scuba' : ''}`;
+
+  const total = countTotal(currentTrip.categories);
+  const done = countDone(currentTrip.categories);
+  document.getElementById('progress-done').textContent = done;
+  document.getElementById('progress-total').textContent = total;
+  document.getElementById('progress-fill').style.width = (total ? (done / total) * 100 : 0) + '%';
+
+  renderBagSummary();
+
+  if (currentView === 'category') renderByCategory();
+  else renderByBag();
+}
+
+function renderBagSummary() {
+  const container = document.getElementById('bag-summary');
+  const counts = {};
+  currentTrip.categories.forEach(cat => cat.items.forEach(it => {
+    counts[it.bagId] = (counts[it.bagId] || 0) + 1;
+  }));
+  const bagsToShow = [...currentTrip.bags, UNASSIGNED];
+  container.innerHTML = bagsToShow.map(b => {
+    const c = counts[b.id] || 0;
+    if (b.id === UNASSIGNED.id && c === 0) return '';
+    return `<div class="bag-summary-chip" onclick="editTripBag('${b.id}')" style="cursor: pointer;">
+      <span class="bag-color-dot" style="background:${b.color}"></span>
+      <span>${escapeHtml(b.name)}</span>
+      <strong>${c}</strong>
+    </div>`;
+  }).join('') + `<div class="bag-summary-chip" onclick="addBagToCurrentTrip()" style="cursor: pointer; color: var(--accent);">+ Add Bag</div>`;
+}
+
+function editTripBag(bagId) {
+  if (bagId === UNASSIGNED.id) return;
+  const i = currentTrip.bags.findIndex(b => b.id === bagId);
+  if (i === -1) return;
+  editingBagInTrip = i;
+  editingBagInWizard = null;
+  document.getElementById('bag-edit-name').value = currentTrip.bags[i].name;
+  document.getElementById('modal-bag-edit').classList.add('active');
+}
+
+function addBagToCurrentTrip() {
+  const name = prompt('Name this bag', 'Bag ' + (currentTrip.bags.length + 1));
+  if (!name) return;
+  currentTrip.bags.push({ id: uid('bag'), name: name.trim(), icon: '🧳', color: '#d4a574' });
+  persistCurrentTrip();
+  renderList();
+}
+
+function bagOptionsHtml(selectedBagId) {
+  return [...currentTrip.bags, UNASSIGNED].map(b =>
+    `<option value="${b.id}" ${b.id === selectedBagId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+  ).join('');
+}
+
+function renderByCategory() {
+  const container = document.getElementById('categories-container');
+  container.innerHTML = currentTrip.categories.map((cat, ci) => {
+    const itemsHtml = cat.items.map((it, ii) => renderItem(it, ci, ii)).join('');
+    const checkedCount = cat.items.filter(i => i.checked).length;
+    return `
+      <div class="category" id="${cat.id}">
+        <div class="category-header" onclick="toggleCategory('${cat.id}')">
+          <div class="category-header-left">
+            <span style="font-size: 18px;">${cat.icon}</span>
+            <span class="category-name">${escapeHtml(cat.name)}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="category-count">${checkedCount}/${cat.items.length}</span>
+            <span class="category-toggle">▼</span>
+          </div>
+        </div>
+        <div class="category-items">
+          ${itemsHtml}
+          <div class="add-item-row">
+            <input type="text" class="input input-name" id="add-name-${ci}" placeholder="Add item to ${escapeHtml(cat.name.toLowerCase())}…">
+            <input type="number" class="input input-qty" id="add-qty-${ci}" value="1" min="1">
+            <button class="add-item-btn" onclick="addItem(${ci})">+</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderByBag() {
+  const container = document.getElementById('categories-container');
+  const bagsToShow = [...currentTrip.bags, UNASSIGNED];
+  container.innerHTML = bagsToShow.map(bag => {
+    const items = [];
+    currentTrip.categories.forEach((cat, ci) => {
+      cat.items.forEach((it, ii) => {
+        if (it.bagId === bag.id) items.push({ it, ci, ii, catName: cat.name });
+      });
+    });
+    if (items.length === 0 && bag.id === UNASSIGNED.id) return '';
+    const checkedCount = items.filter(i => i.it.checked).length;
+    const itemsHtml = items.map(({ it, ci, ii, catName }) =>
+      renderItem(it, ci, ii, catName)).join('');
+    return `
+      <div class="category">
+        <div class="category-header">
+          <div class="category-header-left">
+            <span class="bag-color-dot" style="background:${bag.color}; width: 14px; height: 14px;"></span>
+            <span style="font-size: 18px;">${bag.icon}</span>
+            <span class="category-name">${escapeHtml(bag.name)}</span>
+          </div>
+          <span class="category-count">${checkedCount}/${items.length}</span>
+        </div>
+        <div class="category-items">
+          ${itemsHtml || '<div style="padding: 14px 16px; color: var(--ink-muted); font-style: italic; font-family: Fraunces, serif; font-size: 13px;">Empty — assign items to this bag</div>'}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderItem(it, ci, ii, catName) {
+  const thumb = it.photo
+    ? `<img class="item-thumb" src="${it.photo}" alt="">`
+    : (it.closetItemId
+        ? `<div class="item-thumb-placeholder" onclick="event.stopPropagation(); openItemEdit(${ci}, ${ii})">📷</div>`
+        : '');
+  const catLabel = catName ? `<div class="item-note">in ${escapeHtml(catName)}</div>` : '';
+  const badges = (it.learned ? '<span class="badge learned-badge">★ learned</span>' : '')
+               + (it.closetItemId ? '<span class="badge specific-badge">♦ specific</span>' : '');
+  return `
+    <div class="item ${it.checked ? 'checked' : ''}">
+      <div class="checkbox ${it.checked ? 'checked' : ''}" onclick="toggleItem(${ci}, ${ii})"></div>
+      ${thumb}
+      <div class="item-body" onclick="openItemEdit(${ci}, ${ii})" style="cursor: pointer;">
+        <div class="item-name">${escapeHtml(it.name)}${badges}</div>
+        ${it.qty && it.qty > 1 ? `<div class="item-qty">×${it.qty}</div>` : ''}
+        ${it.note ? `<div class="item-note">${escapeHtml(it.note)}</div>` : ''}
+        ${catLabel}
+      </div>
+      <div class="item-actions">
+        <select class="item-bag-selector" onchange="changeBag(${ci}, ${ii}, this.value)" onclick="event.stopPropagation()">
+          ${bagOptionsHtml(it.bagId)}
+        </select>
+        <button class="item-menu-btn" onclick="openItemEdit(${ci}, ${ii})">⋯</button>
+      </div>
+    </div>`;
+}
+
+/* Item operations */
+function toggleItem(ci, ii) {
+  currentTrip.categories[ci].items[ii].checked = !currentTrip.categories[ci].items[ii].checked;
+  persistCurrentTrip();
+  renderList();
+}
+
+function changeBag(ci, ii, bagId) {
+  const item = currentTrip.categories[ci].items[ii];
+  item.bagId = bagId;
+  // Remember bag default for this item name in this trip type
+  const learned = loadLearned();
+  const bucket = learned[currentTrip.type];
+  bucket.bagDefaults[normalizeKey(item.name)] = bagId;
+  saveLearned(learned);
+  persistCurrentTrip();
+  renderList();
+}
+
+function deleteItemInternal(ci, ii) {
+  const item = currentTrip.categories[ci].items[ii];
+  const learned = loadLearned();
+  const bucket = learned[currentTrip.type];
+  const key = normalizeKey(item.name);
+  bucket.added = bucket.added.filter(a => normalizeKey(a.name) !== key);
+  if (!bucket.removed.some(r => normalizeKey(r) === key)) bucket.removed.push(item.name);
+  saveLearned(learned);
+  currentTrip.categories[ci].items.splice(ii, 1);
+  persistCurrentTrip();
+  renderList();
+}
+
+function addItem(ci) {
+  const nameInput = document.getElementById('add-name-' + ci);
+  const qtyInput = document.getElementById('add-qty-' + ci);
+  const name = nameInput.value.trim();
+  const qty = parseInt(qtyInput.value) || 1;
+  if (!name) return;
+  const cat = currentTrip.categories[ci];
+  cat.items.push({ id: uid('it'), name, qty, checked: false, learned: false, bagId: UNASSIGNED.id });
+
+  const learned = loadLearned();
+  const bucket = learned[currentTrip.type];
+  const key = normalizeKey(name);
+  bucket.removed = bucket.removed.filter(r => normalizeKey(r) !== key);
+  if (!bucket.added.some(a => normalizeKey(a.name) === key)) {
+    bucket.added.push({ name, qty, category: cat.name });
+  } else {
+    bucket.added = bucket.added.map(a => normalizeKey(a.name) === key ? { ...a, qty, category: cat.name } : a);
+  }
+  saveLearned(learned);
+
+  nameInput.value = '';
+  qtyInput.value = '1';
+  persistCurrentTrip();
+  renderList();
+}
+
+function toggleCategory(id) { document.getElementById(id).classList.toggle('collapsed'); }
+function persistCurrentTrip() {
+  const trips = loadTrips();
+  const idx = trips.findIndex(t => t.id === currentTripId);
+  if (idx >= 0) { trips[idx] = currentTrip; saveTrips(trips); }
+}
+
+function duplicateTrip() {
+  const copy = JSON.parse(JSON.stringify(currentTrip));
+  copy.id = uid('t');
+  copy.name = currentTrip.name + ' (Copy)';
+  copy.createdAt = new Date().toISOString();
+  copy.startDate = ''; copy.endDate = '';
+  copy.categories.forEach(c => c.items.forEach(i => i.checked = false));
+  const trips = loadTrips();
+  trips.unshift(copy);
+  saveTrips(trips);
+  openTrip(copy.id);
+}
+
+function confirmDelete() { document.getElementById('modal-delete').classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function deleteTrip() {
+  const trips = loadTrips().filter(t => t.id !== currentTripId);
+  saveTrips(trips);
+  closeModal('modal-delete');
+  goHome();
+}
+
+/* =========================================================================
+   ITEM EDIT MODAL
+   ========================================================================= */
+function openItemEdit(ci, ii) {
+  editingItem = { ci, ii };
+  const item = currentTrip.categories[ci].items[ii];
+  itemPhotoData = item.photo || null;
+  document.getElementById('item-edit-name').value = item.name;
+  document.getElementById('item-edit-qty').value = item.qty;
+  document.getElementById('item-edit-note').value = item.note || '';
+  document.getElementById('item-edit-bag').innerHTML = bagOptionsHtml(item.bagId);
+
+  const photoImg = document.getElementById('item-edit-photo');
+  const placeholder = document.getElementById('item-edit-photo-placeholder');
+  if (itemPhotoData) {
+    photoImg.src = itemPhotoData;
+    photoImg.style.display = 'block';
+    placeholder.style.display = 'none';
+  } else {
+    photoImg.style.display = 'none';
+    placeholder.style.display = 'flex';
+  }
+
+  // Show promote button only if not already a closet item
+  document.getElementById('item-edit-promote').style.display = item.closetItemId ? 'none' : 'block';
+  document.getElementById('modal-item').classList.add('active');
+}
+
+function handleItemPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  resizeImageToDataUrl(file, 600, (dataUrl) => {
+    itemPhotoData = dataUrl;
+    const img = document.getElementById('item-edit-photo');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    document.getElementById('item-edit-photo-placeholder').style.display = 'none';
+  });
+}
+
+function saveItemEdit() {
+  const { ci, ii } = editingItem;
+  const item = currentTrip.categories[ci].items[ii];
+  const newName = document.getElementById('item-edit-name').value.trim();
+  const newQty = parseInt(document.getElementById('item-edit-qty').value) || 1;
+  const newNote = document.getElementById('item-edit-note').value.trim();
+  const newBag = document.getElementById('item-edit-bag').value;
+  if (!newName) return;
+
+  const oldKey = normalizeKey(item.name);
+  const newKey = normalizeKey(newName);
+
+  item.name = newName;
+  item.qty = newQty;
+  item.note = newNote || null;
+  item.bagId = newBag;
+  item.photo = itemPhotoData;
+
+  // Update learned bag default
+  const learned = loadLearned();
+  const bucket = learned[currentTrip.type];
+  bucket.bagDefaults[newKey] = newBag;
+  if (oldKey !== newKey && bucket.bagDefaults[oldKey]) {
+    delete bucket.bagDefaults[oldKey];
+  }
+  // If it was a learned added item, sync the new info
+  const addedIdx = bucket.added.findIndex(a => normalizeKey(a.name) === oldKey);
+  if (addedIdx >= 0) {
+    bucket.added[addedIdx] = { ...bucket.added[addedIdx], name: newName, qty: newQty, note: newNote || null, bagId: newBag };
+  }
+  // If item links to closet, sync photo/name back? No - closet edit is separate.
+  // But if user adds photo to a non-closet item, it's just on this item.
+  saveLearned(learned);
+
+  persistCurrentTrip();
+  closeModal('modal-item');
+  renderList();
+}
+
+function deleteCurrentItem() {
+  deleteItemInternal(editingItem.ci, editingItem.ii);
+  closeModal('modal-item');
+}
+
+function promoteToCloset() {
+  const { ci, ii } = editingItem;
+  const item = currentTrip.categories[ci].items[ii];
+  // Pre-fill closet edit modal
+  openNewClosetItem();
+  document.getElementById('closet-edit-name').value = document.getElementById('item-edit-name').value;
+  document.getElementById('closet-edit-qty').value = document.getElementById('item-edit-qty').value;
+  document.getElementById('closet-edit-note').value = document.getElementById('item-edit-note').value;
+  document.getElementById('closet-edit-bag').value = document.getElementById('item-edit-bag').value;
+  // Pre-fill category
+  const catSel = document.getElementById('closet-edit-category');
+  const catName = currentTrip.categories[ci].name;
+  [...catSel.options].forEach(o => { if (o.value === catName) o.selected = true; });
+  if (itemPhotoData) {
+    closetPhotoData = itemPhotoData;
+    const img = document.getElementById('closet-edit-photo');
+    img.src = itemPhotoData;
+    img.style.display = 'block';
+    document.getElementById('closet-edit-photo-placeholder').style.display = 'none';
+  }
+  closeModal('modal-item');
+}
+
+/* =========================================================================
+   CLOSET
+   ========================================================================= */
+function openCloset(addToCurrentList) {
+  closetAddMode = !!addToCurrentList;
+  document.getElementById('closet-title').textContent = closetAddMode ? 'Add from Closet' : 'Closet';
+  document.getElementById('closet-subtitle').textContent = closetAddMode
+    ? 'Tap an item to add it to this trip.'
+    : 'Specific items with photos. Manage your travel inventory.';
+  document.getElementById('closet-search').value = '';
+  renderClosetGrid();
+  document.getElementById('modal-closet').classList.add('active');
+}
+
+function renderClosetGrid() {
+  const search = document.getElementById('closet-search').value.toLowerCase();
+  const closet = loadCloset();
+  const filtered = closet.filter(c => !search || c.name.toLowerCase().includes(search));
+  const inListKeys = new Set();
+  if (closetAddMode && currentTrip) {
+    currentTrip.categories.forEach(cat => cat.items.forEach(it => {
+      if (it.closetItemId) inListKeys.add(it.closetItemId);
+    }));
+  }
+  const container = document.getElementById('closet-grid');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state">No items in closet yet. Tap "+ New Closet Item" to add one.</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(c => {
+    const thumb = c.photo
+      ? `<img class="closet-item-thumb" src="${c.photo}" alt="">`
+      : `<div class="closet-item-thumb-placeholder">📷</div>`;
+    const inList = inListKeys.has(c.id);
+    return `
+      <div class="closet-item ${inList ? 'in-list' : ''}" onclick="handleClosetClick('${c.id}')">
+        ${thumb}
+        <div class="closet-item-info">
+          <div class="closet-item-name">${escapeHtml(c.name)}</div>
+          <div class="closet-item-meta">${escapeHtml(c.category)}${c.qty > 1 ? ' · ×' + c.qty : ''}${inList ? ' · in list' : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function handleClosetClick(closetId) {
+  const closet = loadCloset();
+  const item = closet.find(c => c.id === closetId);
+  if (!item) return;
+  if (closetAddMode && currentTrip) {
+    // Add to current list
+    addClosetItemToTrip(item);
+    closeModal('modal-closet');
+  } else {
+    openEditClosetItem(item);
+  }
+}
+
+function addClosetItemToTrip(closetItem) {
+  // Find or create category
+  let cat = currentTrip.categories.find(c => c.name === closetItem.category);
+  if (!cat) {
+    cat = { name: closetItem.category, icon: '⭐', items: [], id: 'cat-' + currentTrip.categories.length };
+    currentTrip.categories.push(cat);
+  }
+  // Check duplicate
+  if (cat.items.some(it => it.closetItemId === closetItem.id)) return;
+  cat.items.push({
+    id: uid('it'),
+    name: closetItem.name,
+    qty: closetItem.qty || 1,
+    note: closetItem.note || null,
+    checked: false,
+    learned: false,
+    bagId: closetItem.bagId || UNASSIGNED.id,
+    closetItemId: closetItem.id,
+    photo: closetItem.photo || null
+  });
+  // Update last-used count
+  const closet = loadCloset();
+  const ci = closet.findIndex(c => c.id === closetItem.id);
+  if (ci >= 0) { closet[ci].lastUsed = new Date().toISOString(); saveCloset(closet); }
+  persistCurrentTrip();
+  renderList();
+}
+
+function openNewClosetItem() {
+  editingClosetItem = null;
+  closetPhotoData = null;
+  document.getElementById('closet-edit-title').textContent = 'New Closet Item';
+  document.getElementById('closet-edit-name').value = '';
+  document.getElementById('closet-edit-qty').value = 1;
+  document.getElementById('closet-edit-note').value = '';
+  populateCategoryAndBagSelects(null);
+  document.getElementById('closet-edit-photo').style.display = 'none';
+  document.getElementById('closet-edit-photo-placeholder').style.display = 'flex';
+  document.getElementById('closet-edit-delete').style.display = 'none';
+  document.getElementById('modal-closet-edit').classList.add('active');
+}
+
+function openEditClosetItem(item) {
+  editingClosetItem = item.id;
+  closetPhotoData = item.photo || null;
+  document.getElementById('closet-edit-title').textContent = 'Edit Closet Item';
+  document.getElementById('closet-edit-name').value = item.name;
+  document.getElementById('closet-edit-qty').value = item.qty;
+  document.getElementById('closet-edit-note').value = item.note || '';
+  populateCategoryAndBagSelects(item);
+  const img = document.getElementById('closet-edit-photo');
+  const ph = document.getElementById('closet-edit-photo-placeholder');
+  if (closetPhotoData) { img.src = closetPhotoData; img.style.display = 'block'; ph.style.display = 'none'; }
+  else { img.style.display = 'none'; ph.style.display = 'flex'; }
+  document.getElementById('closet-edit-delete').style.display = 'block';
+  document.getElementById('modal-closet-edit').classList.add('active');
+}
+
+function populateCategoryAndBagSelects(item) {
+  // Categories: aggregate from current trip + closet history + common defaults
+  const closet = loadCloset();
+  const categories = new Set([
+    'Dinner — Resort Fancy', 'Daywear & Beach', 'Afternoon / Casual Nice',
+    'Business Attire', 'Cold Weather Outerwear', 'Base Layers & Clothing',
+    'Underthings', 'Scuba — Personal Kit', 'Scuba — Hard Gear',
+    'Tech Bag — Full', 'Documents & Wallet', 'Extras & Travel Comfort'
+  ]);
+  closet.forEach(c => categories.add(c.category));
+  if (currentTrip) currentTrip.categories.forEach(c => categories.add(c.name));
+  const catSel = document.getElementById('closet-edit-category');
+  catSel.innerHTML = [...categories].sort().map(c =>
+    `<option value="${escapeHtml(c)}" ${item && item.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`
+  ).join('');
+
+  // Bags: from current trip if exists, else default bags
+  const bagsAvail = currentTrip ? [...currentTrip.bags, UNASSIGNED] : [...DEFAULT_BAGS, UNASSIGNED];
+  const bagSel = document.getElementById('closet-edit-bag');
+  bagSel.innerHTML = bagsAvail.map(b =>
+    `<option value="${b.id}" ${item && item.bagId === b.id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+  ).join('');
+}
+
+function handleClosetPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  resizeImageToDataUrl(file, 600, (dataUrl) => {
+    closetPhotoData = dataUrl;
+    const img = document.getElementById('closet-edit-photo');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    document.getElementById('closet-edit-photo-placeholder').style.display = 'none';
+  });
+}
+
+function saveClosetItem() {
+  const name = document.getElementById('closet-edit-name').value.trim();
+  if (!name) return;
+  const category = document.getElementById('closet-edit-category').value;
+  const qty = parseInt(document.getElementById('closet-edit-qty').value) || 1;
+  const note = document.getElementById('closet-edit-note').value.trim();
+  const bagId = document.getElementById('closet-edit-bag').value;
+  const closet = loadCloset();
+  if (editingClosetItem) {
+    const idx = closet.findIndex(c => c.id === editingClosetItem);
+    if (idx >= 0) {
+      closet[idx] = { ...closet[idx], name, category, qty, note: note || null, bagId, photo: closetPhotoData };
+    }
+  } else {
+    closet.push({
+      id: uid('cl'), name, category, qty, note: note || null, bagId, photo: closetPhotoData,
+      createdAt: new Date().toISOString()
+    });
+  }
+  saveCloset(closet);
+  closeModal('modal-closet-edit');
+  renderClosetGrid();
+}
+
+function deleteClosetItem() {
+  if (!editingClosetItem) return;
+  if (!confirm('Remove from closet? This will not affect existing trips.')) return;
+  const closet = loadCloset().filter(c => c.id !== editingClosetItem);
+  saveCloset(closet);
+  closeModal('modal-closet-edit');
+  renderClosetGrid();
+}
+
+/* =========================================================================
+   LEARNED MANAGEMENT
+   ========================================================================= */
+let learnedActiveType = 'resort';
+
+function openLearned() {
+  learnedActiveType = 'resort';
+  renderLearnedTabs();
+  renderLearnedContent();
+  document.getElementById('modal-learned').classList.add('active');
+}
+function renderLearnedTabs() {
+  const types = [
+    { key: 'resort', label: '🌴 Resort' },
+    { key: 'business', label: '💼 Business' },
+    { key: 'winter', label: '❄️ Winter' },
+    { key: 'casual', label: '🎒 Casual' },
+  ];
+  document.getElementById('learned-tabs').innerHTML = types.map(t =>
+    `<button class="learned-tab ${learnedActiveType === t.key ? 'active' : ''}" onclick="switchLearnedTab('${t.key}')">${t.label}</button>`
+  ).join('');
+}
+function switchLearnedTab(type) {
+  learnedActiveType = type;
+  renderLearnedTabs();
+  renderLearnedContent();
+}
+function renderLearnedContent() {
+  const learned = loadLearned();
+  const bucket = learned[learnedActiveType];
+  let html = '';
+
+  html += `<div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--green); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px;">Always added (${bucket.added.length})</div>`;
+  if (bucket.added.length === 0) {
+    html += `<div style="color: var(--ink-muted); font-size: 13px; font-style: italic; padding: 8px 0;">Add items to a ${learnedActiveType} trip and they'll show up here.</div>`;
+  } else {
+    html += bucket.added.map((a, i) => `
+      <div class="learned-item">
+        <div class="learned-item-info">
+          <div class="learned-item-name">${escapeHtml(a.name)}${a.qty > 1 ? ` <span style="color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 11px;">×${a.qty}</span>` : ''}</div>
+          <div class="learned-item-meta">→ ${escapeHtml(a.category || 'My Items')}</div>
+        </div>
+        <button class="item-menu-btn" onclick="removeLearnedAdded(${i})">×</button>
+      </div>`).join('');
+  }
+
+  html += `<div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--red); text-transform: uppercase; letter-spacing: 0.15em; margin: 20px 0 8px;">Always excluded (${bucket.removed.length})</div>`;
+  if (bucket.removed.length === 0) {
+    html += `<div style="color: var(--ink-muted); font-size: 13px; font-style: italic; padding: 8px 0;">Delete items from a ${learnedActiveType} trip and they'll be skipped next time.</div>`;
+  } else {
+    html += bucket.removed.map((name, i) => `
+      <div class="learned-item">
+        <div class="learned-item-info">
+          <div class="learned-item-name">${escapeHtml(name)}</div>
+          <div class="learned-item-meta">Skipped on new ${learnedActiveType} trips</div>
+        </div>
+        <button class="item-menu-btn" onclick="removeLearnedRemoved(${i})">×</button>
+      </div>`).join('');
+  }
+
+  const bagDefaults = bucket.bagDefaults || {};
+  const bdEntries = Object.entries(bagDefaults);
+  html += `<div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin: 20px 0 8px;">Bag memory (${bdEntries.length})</div>`;
+  if (bdEntries.length === 0) {
+    html += `<div style="color: var(--ink-muted); font-size: 13px; font-style: italic; padding: 8px 0;">Assign items to bags on a ${learnedActiveType} trip — Voyage will remember.</div>`;
+  } else {
+    html += bdEntries.map(([itemKey, bagId], i) => `
+      <div class="learned-item">
+        <div class="learned-item-info">
+          <div class="learned-item-name">${escapeHtml(itemKey)}</div>
+          <div class="learned-item-meta">→ ${escapeHtml(bagLabel(bagId))}</div>
+        </div>
+        <button class="item-menu-btn" onclick="removeLearnedBag('${escapeHtml(itemKey)}')">×</button>
+      </div>`).join('');
+  }
+
+  document.getElementById('learned-content').innerHTML = html;
+}
+
+function bagLabel(bagId) {
+  if (bagId === UNASSIGNED.id) return UNASSIGNED.name;
+  const def = DEFAULT_BAGS.find(b => b.id === bagId);
+  if (def) return def.name;
+  if (bagId === SCUBA_BAG.id) return SCUBA_BAG.name;
+  return bagId; // Unknown custom — display id
+}
+
+function removeLearnedAdded(i) {
+  const learned = loadLearned();
+  learned[learnedActiveType].added.splice(i, 1);
+  saveLearned(learned);
+  renderLearnedContent();
+}
+function removeLearnedRemoved(i) {
+  const learned = loadLearned();
+  learned[learnedActiveType].removed.splice(i, 1);
+  saveLearned(learned);
+  renderLearnedContent();
+}
+function removeLearnedBag(itemKey) {
+  const learned = loadLearned();
+  delete learned[learnedActiveType].bagDefaults[itemKey];
+  saveLearned(learned);
+  renderLearnedContent();
+}
+
+/* =========================================================================
+   UTILS
+   ========================================================================= */
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function resizeImageToDataUrl(file, maxDim, callback) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      let w = img.width, h = img.height;
+      if (w > h) {
+        if (w > maxDim) { h = h * (maxDim / w); w = maxDim; }
+      } else {
+        if (h > maxDim) { w = w * (maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      callback(dataUrl);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+renderHome();
+</script>
+
+</body>
+</html>
